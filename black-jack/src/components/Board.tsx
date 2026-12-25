@@ -35,6 +35,11 @@ export default function Board({players,
                         }: BoardProps) {
     const [playerId, setPlayerId] = useState(0);
 
+    const startNewGame = () => {
+        setPlayerId(0);
+        startGame();
+    }
+
     const firstPlayer = () => {
         setPlayerId(0);
         handleStatus(GameStatus.active);
@@ -95,7 +100,7 @@ export default function Board({players,
                         </div>
                         <DisplayCard card={undefined} />
                         <div className={`${styles.positionbottom} ${styles.flexrow} ${styles.controllers}`}>
-                            <button onClick={startGame}>Shuffle New Deck</button>
+                            <button onClick={startNewGame}>Shuffle New Deck</button>
                         </div>
                     </div>
                 ) : (

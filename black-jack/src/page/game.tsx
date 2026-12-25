@@ -216,6 +216,13 @@ export default function Game({numPlayers}: GameProps) {
         }
     }
 
+    const newGame = (): void => {
+        setPlayers([])
+        setDeck([])
+        setWinnerId(-1)
+        setStatus(GameStatus.wait)
+    }
+
     // Optional logging after deck updates
     useEffect(() => {
         if (deck.length > 0) {
@@ -262,7 +269,12 @@ export default function Game({numPlayers}: GameProps) {
                 splitPlayerHand={splitPlayerHand}
                 changePlayerHand={changePlayerHand}
             />
-            {status === GameStatus.stop ? <GameMenu players={players} winner={winnerId} /> : undefined}
+            {status === GameStatus.stop ? 
+            <GameMenu 
+                players={players} 
+                winner={winnerId} 
+                newGame={newGame}
+            /> : undefined}
         </div>
     );
 }

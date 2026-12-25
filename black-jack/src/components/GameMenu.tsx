@@ -4,11 +4,12 @@ import styles from "./styles/components.module.css";
 type gameMunuProps = {
     players: Players[];
     winner: number;
+    newGame(): void;
 }
 
-export const GameMenu = ({players, winner}: gameMunuProps) => {
+export const GameMenu = ({players, winner, newGame}: gameMunuProps) => {
 
-    const newGame = () => {
+    const startMenu = () => {
         window.location.reload();
     }
 
@@ -17,8 +18,8 @@ export const GameMenu = ({players, winner}: gameMunuProps) => {
             {winner > -1 ? 
                 (<h1>{players[winner].isDealer ? "Dealer Won!" : "Player " + (winner + 1) + " Won!"}</h1>) : 
             <h1>No winners</h1>}
-            <button>New Game</button>
-            <button onClick={newGame}>To Start Menu</button>
+            <button onClick={newGame}>New Game</button>
+            <button onClick={startMenu}>To Start Menu</button>
         </div>
     );
 }
