@@ -20,7 +20,12 @@ export enum GameStatus {
 const suits: string[] = ['C', 'D', 'H', 'S'];
 const special: string[] = ['J', 'Q', 'K'];
 
-
+/**
+ * Main Game page contains all game functions
+ * 
+ * @param numPlayers: number of players in game
+ * @returns 
+ */
 export default function Game({numPlayers}: GameProps) {
     const [players, setPlayers] = useState<Players[]>([]);
     const [deck, setDeck] = useState<Card[]>([]);
@@ -80,6 +85,9 @@ export default function Game({numPlayers}: GameProps) {
         setDeck(cards);
         return card;
     }
+
+
+
 
     const newPlayers = (): void => {
         const playersList: Players[] = []
@@ -193,29 +201,21 @@ export default function Game({numPlayers}: GameProps) {
         })
     }
 
+
+
+
+    /**
+     * Start game, add players and fill deck
+     */
     const startGame = (): void => {
         if (deck.length === 0) newDeck();
         if (players.length === 0) newPlayers();
         setStatus(GameStatus.start);
     }
 
-    const handleGameStatus = (status: GameStatus) => {
-        setStatus(status);
-    }
-
-    const getWinner = (): void => {
-        let newWinner: Players;
-        let points = 0;
-
-        for (let i = 0; i < players.length; i++) {
-            if (players[i].getTotalValue() >= points && players[i].getStatus() !== PlayerStatus.busted) {
-                newWinner = players[i];
-                points = newWinner.getTotalValue();
-                setWinnerId(i);
-            }
-        }
-    }
-
+    /**
+     * Reset game
+     */
     const newGame = (): void => {
         setPlayers([])
         setDeck([])
@@ -223,33 +223,79 @@ export default function Game({numPlayers}: GameProps) {
         setStatus(GameStatus.wait)
     }
 
-    // Optional logging after deck updates
+    /**
+     * Set game status
+     * 
+     * @param status game status to be set
+     */
+    const handleGameStatus = (status: GameStatus) => {
+        setStatus(status);
+    }
+
+    /**
+     * Get winner by the player holding the highest value
+     * (That has not busted)
+     */
+    const getWinner = (): void => {
+        let newWinner: Players;
+        let points = 0;
+
+        for (let i = 0; i < players.length; i++) {
+            if (
+                players[i].getTotalValue() >= points && 
+                players[i].getStatus() !== PlayerStatus.busted
+            ) {
+                newWinner = players[i];
+                points = newWinner.getTotalValue();
+                setWinnerId(i);
+            }
+        }
+    }
+
+
+
+
     useEffect(() => {
         if (deck.length > 0) {
             console.log("updated deck, number of cards:", deck.length);
         }
+
         if (players.length > 0) {
             console.log("updated player");
-
+            
+            const dealerIndex = players.length - 1
             let dealersTurn = true;
 
             players.forEach((player, index) => {
                 // check if player has busted
-                if (player.getStatus() === PlayerStatus.activ && player.getTotalValue() > 21) {
+                if (
+                    player.getStatus() === PlayerStatus.activ && 
+                    player.getTotalValue() > 21
+                ) {
                     updatePlayerStatus(index, PlayerStatus.busted)
                 } 
                 
                 // check if its the dealers turn
-                if (player.getStatus() === PlayerStatus.activ && index < players.length - 1) {
+                if (
+                    player.getStatus() === PlayerStatus.activ && 
+                    index < dealerIndex
+                ) {
                     dealersTurn = false;
                 }
-
-                if (dealersTurn && players[players.length -1].getStatus() !== PlayerStatus.activ) {
+                
+                // check if dealer is done
+                if (
+                    dealersTurn && 
+                    players[dealerIndex].getStatus() !== PlayerStatus.activ
+                ) {
                     handleGameStatus(GameStatus.stop);
                 }
             })
-
-            if (dealersTurn && !(players[players.length -1] as Dealer).revealed) {
+            
+            // check if its dealers turn and dealer has not yet revealed card
+            if (
+                dealersTurn && !(players[dealerIndex] as Dealer).revealed
+            ) {
                 revealDealerCard();
                 getWinner();
             }
